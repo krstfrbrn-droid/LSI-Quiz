@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive Kolb's Learning Style Inventory quiz to discover your preferred learning approach based on experiential learning theory">
+    <meta name="keywords" content="Kolb, learning styles, inventory, quiz, education, learning assessment">
+    <meta name="author" content="Learning Style Assessment Tool">
+    <title>Kolb's Learning Style Inventory - Interactive Quiz</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-left: 5px solid #4facfe;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .instructions li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #4facfe;
+            font-weight: bold;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #4facfe;
+            padding-bottom: 10px;
+        }
+
+        .question-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .question-row:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .word-left {
+            flex: 1;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .rating-options {
+            display: flex;
+            gap: 10px;
+            margin: 0 20px;
+        }
+
+        .rating-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .rating-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 5px;
+            accent-color: #4facfe;
+        }
+
+        .rating-option label {
+            font-size: 0.9em;
+            color: #6c757d;
+            font-weight: bold;
+        }
+
+        .word-right {
+            flex: 1;
+            text-align: right;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .calculate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .results h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .score-item strong {
+            color: #2c3e50;
+            font-size: 1.2em;
+        }
+
+        .learning-style-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .grid-cell {
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .grid-cell.highlighted {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .style-description {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .style-description h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .question-row {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .word-left, .word-right {
+                margin-bottom: 10px;
+            }
+            
+            .rating-options {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Kolb's Learning Style Inventory</h1>
+            <p>Discover your preferred learning approach based on experiential learning theory</p>
+        </div>
+
+        <div class="content">
+            <div class="instructions">
+                <h3>Instructions</h3>
+                <ul>
+                    <li><strong>A:</strong> Strongly identify with the word on the left</li>
+                    <li><strong>B:</strong> Somewhat identify with the word on the left</li>
+                    <li><strong>C:</strong> Somewhat identify with the word on the right</li>
+                    <li><strong>D:</strong> Strongly identify with the word on the right</li>
+                </ul>
+                <p style="margin-top: 15px; color: #6c757d;">Complete all questions to discover your learning style profile.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <form id="learningStyleForm">
+                <div class="section">
+                    <h2>Section 1: Learning Preferences</h2>
+                    <div class="question-row">
+                        <div class="word-left">Talk</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q1" value="A" id="q1a">
+                                <label for="q1a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q1" value="B" id="q1b">
+                                <label for="q1b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q1" value="C" id="q1c">
+                                <label for="q1c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q1" value="D" id="q1d">
+                                <label for="q1d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Listen</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Act</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q2" value="A" id="q2a">
+                                <label for="q2a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q2" value="B" id="q2b">
+                                <label for="q2b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q2" value="C" id="q2c">
+                                <label for="q2c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q2" value="D" id="q2d">
+                                <label for="q2d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">React</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Take individual steps</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q3" value="A" id="q3a">
+                                <label for="q3a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q3" value="B" id="q3b">
+                                <label for="q3b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q3" value="C" id="q3c">
+                                <label for="q3c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q3" value="D" id="q3d">
+                                <label for="q3d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Get overall picture</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Work quickly</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q4" value="A" id="q4a">
+                                <label for="q4a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q4" value="B" id="q4b">
+                                <label for="q4b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q4" value="C" id="q4c">
+                                <label for="q4c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q4" value="D" id="q4d">
+                                <label for="q4d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Work slowly</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Experiment</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q5" value="A" id="q5a">
+                                <label for="q5a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q5" value="B" id="q5b">
+                                <label for="q5b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q5" value="C" id="q5c">
+                                <label for="q5c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q5" value="D" id="q5d">
+                                <label for="q5d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Let others experiment</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Carry out ideas</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q6" value="A" id="q6a">
+                                <label for="q6a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q6" value="B" id="q6b">
+                                <label for="q6b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q6" value="C" id="q6c">
+                                <label for="q6c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q6" value="D" id="q6d">
+                                <label for="q6d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Think up ideas</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Prefer changes</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q7" value="A" id="q7a">
+                                <label for="q7a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q7" value="B" id="q7b">
+                                <label for="q7b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q7" value="C" id="q7c">
+                                <label for="q7c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q7" value="D" id="q7d">
+                                <label for="q7d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Prefer stability</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Animated</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q8" value="A" id="q8a">
+                                <label for="q8a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q8" value="B" id="q8b">
+                                <label for="q8b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q8" value="C" id="q8c">
+                                <label for="q8c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q8" value="D" id="q8d">
+                                <label for="q8d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Reserved</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Doer</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q9" value="A" id="q9a">
+                                <label for="q9a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q9" value="B" id="q9b">
+                                <label for="q9b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q9" value="C" id="q9c">
+                                <label for="q9c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q9" value="D" id="q9d">
+                                <label for="q9d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Watcher</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Goal-oriented</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q10" value="A" id="q10a">
+                                <label for="q10a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q10" value="B" id="q10b">
+                                <label for="q10b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q10" value="C" id="q10c">
+                                <label for="q10c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q10" value="D" id="q10d">
+                                <label for="q10d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Process-oriented</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Practical</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q11" value="A" id="q11a">
+                                <label for="q11a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q11" value="B" id="q11b">
+                                <label for="q11b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q11" value="C" id="q11c">
+                                <label for="q11c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q11" value="D" id="q11d">
+                                <label for="q11d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Ideal</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Change as I go</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q12" value="A" id="q12a">
+                                <label for="q12a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q12" value="B" id="q12b">
+                                <label for="q12b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q12" value="C" id="q12c">
+                                <label for="q12c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q12" value="D" id="q12d">
+                                <label for="q12d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Map out in advance</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Find solutions</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q13" value="A" id="q13a">
+                                <label for="q13a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q13" value="B" id="q13b">
+                                <label for="q13b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q13" value="C" id="q13c">
+                                <label for="q13c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q13" value="D" id="q13d">
+                                <label for="q13d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Identify problems</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Answer questions</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q14" value="A" id="q14a">
+                                <label for="q14a">A</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q14" value="B" id="q14b">
+                                <label for="q14b">B</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q14" value="C" id="q14c">
+                                <label for="q14c">C</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q14" value="D" id="q14d">
+                                <label for="q14d">D</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Ask questions</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Section 2: Thinking and Processing</h2>
+                    <div class="question-row">
+                        <div class="word-left">Intuition</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q15" value="1" id="q15a">
+                                <label for="q15a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q15" value="2" id="q15b">
+                                <label for="q15b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q15" value="3" id="q15c">
+                                <label for="q15c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q15" value="4" id="q15d">
+                                <label for="q15d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Logic</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Personal</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q16" value="1" id="q16a">
+                                <label for="q16a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q16" value="2" id="q16b">
+                                <label for="q16b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q16" value="3" id="q16c">
+                                <label for="q16c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q16" value="4" id="q16d">
+                                <label for="q16d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Impersonal</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Emotional</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q17" value="1" id="q17a">
+                                <label for="q17a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q17" value="2" id="q17b">
+                                <label for="q17b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q17" value="3" id="q17c">
+                                <label for="q17c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q17" value="4" id="q17d">
+                                <label for="q17d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Intellectual</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Support</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q18" value="1" id="q18a">
+                                <label for="q18a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q18" value="2" id="q18b">
+                                <label for="q18b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q18" value="3" id="q18c">
+                                <label for="q18c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q18" value="4" id="q18d">
+                                <label for="q18d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Critique</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Discuss with others</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q19" value="1" id="q19a">
+                                <label for="q19a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q19" value="2" id="q19b">
+                                <label for="q19b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q19" value="3" id="q19c">
+                                <label for="q19c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q19" value="4" id="q19d">
+                                <label for="q19d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Analyze by myself</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">New experiences</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q20" value="1" id="q20a">
+                                <label for="q20a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q20" value="2" id="q20b">
+                                <label for="q20b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q20" value="3" id="q20c">
+                                <label for="q20c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q20" value="4" id="q20d">
+                                <label for="q20d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">New ideas</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Opinion</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q21" value="1" id="q21a">
+                                <label for="q21a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q21" value="2" id="q21b">
+                                <label for="q21b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q21" value="3" id="q21c">
+                                <label for="q21c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q21" value="4" id="q21d">
+                                <label for="q21d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Theory</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Accepting</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q22" value="1" id="q22a">
+                                <label for="q22a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q22" value="2" id="q22b">
+                                <label for="q22b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q22" value="3" id="q22c">
+                                <label for="q22c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q22" value="4" id="q22d">
+                                <label for="q22d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Questioning</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Feeling</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q23" value="1" id="q23a">
+                                <label for="q23a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q23" value="2" id="q23b">
+                                <label for="q23b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q23" value="3" id="q23c">
+                                <label for="q23c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q23" value="4" id="q23d">
+                                <label for="q23d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Thinking</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Risk-taker</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q24" value="1" id="q24a">
+                                <label for="q24a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q24" value="2" id="q24b">
+                                <label for="q24b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q24" value="3" id="q24c">
+                                <label for="q24c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q24" value="4" id="q24d">
+                                <label for="q24d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Calculator</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Trial-and-error</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q25" value="1" id="q25a">
+                                <label for="q25a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q25" value="2" id="q25b">
+                                <label for="q25b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q25" value="3" id="q25c">
+                                <label for="q25c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q25" value="4" id="q25d">
+                                <label for="q25d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Plan and organize</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">People-oriented</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q26" value="1" id="q26a">
+                                <label for="q26a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q26" value="2" id="q26b">
+                                <label for="q26b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q26" value="3" id="q26c">
+                                <label for="q26c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q26" value="4" id="q26d">
+                                <label for="q26d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Task-oriented</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Get involved</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q27" value="1" id="q27a">
+                                <label for="q27a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q27" value="2" id="q27b">
+                                <label for="q27b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q27" value="3" id="q27c">
+                                <label for="q27c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q27" value="4" id="q27d">
+                                <label for="q27d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Get facts</div>
+                    </div>
+
+                    <div class="question-row">
+                        <div class="word-left">Dependent</div>
+                        <div class="rating-options">
+                            <div class="rating-option">
+                                <input type="radio" name="q28" value="1" id="q28a">
+                                <label for="q28a">1</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q28" value="2" id="q28b">
+                                <label for="q28b">2</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q28" value="3" id="q28c">
+                                <label for="q28c">3</label>
+                            </div>
+                            <div class="rating-option">
+                                <input type="radio" name="q28" value="4" id="q28d">
+                                <label for="q28d">4</label>
+                            </div>
+                        </div>
+                        <div class="word-right">Independent</div>
+                    </div>
+                </div>
+
+                <button type="button" class="calculate-btn" onclick="calculateResults()">Calculate My Learning Style</button>
+                <button type="button" class="reset-btn" onclick="resetForm()">Reset</button>
+            </form>
+
+            <div class="results" id="results">
+                <h3>Your Learning Style Results</h3>
+                <div class="scores" id="scores"></div>
+                
+                <div class="learning-style-grid">
+                    <div class="grid-cell" id="accommodating">Accommodating</div>
+                    <div class="grid-cell" id="diverging">Diverging</div>
+                    <div class="grid-cell" id="converging">Converging</div>
+                    <div class="grid-cell" id="assimilating">Assimilating</div>
+                </div>
+
+                <div class="style-description" id="styleDescription"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Track progress
+        const form = document.getElementById('learningStyleForm');
+        const progressFill = document.getElementById('progressFill');
+        const totalQuestions = 28;
+
+        function updateProgress() {
+            const answered = form.querySelectorAll('input[type="radio"]:checked').length;
+            const progress = (answered / totalQuestions) * 100;
+            progressFill.style.width = progress + '%';
+        }
+
+        // Add event listeners for progress tracking
+        form.addEventListener('change', updateProgress);
+
+        function calculateResults() {
+            const formData = new FormData(form);
+            const answers = {};
+            
+            // Collect all answers
+            for (let i = 1; i <= 28; i++) {
+                const answer = formData.get(`q${i}`);
+                if (!answer) {
+                    alert(`Please answer question ${i} before calculating results.`);
+                    return;
+                }
+                answers[`q${i}`] = answer;
+            }
+
+            // Calculate scores
+            let scoreA = 0, scoreB = 0, scoreC = 0, scoreD = 0;
+            let score1 = 0, score2 = 0, score3 = 0, score4 = 0;
+
+            // Count letter scores (questions 1-14)
+            for (let i = 1; i <= 14; i++) {
+                const answer = answers[`q${i}`];
+                if (answer === 'A') scoreA++;
+                else if (answer === 'B') scoreB++;
+                else if (answer === 'C') scoreC++;
+                else if (answer === 'D') scoreD++;
+            }
+
+            // Count number scores (questions 15-28)
+            for (let i = 15; i <= 28; i++) {
+                const answer = parseInt(answers[`q${i}`]);
+                if (answer === 1) score1++;
+                else if (answer === 2) score2++;
+                else if (answer === 3) score3++;
+                else if (answer === 4) score4++;
+            }
+
+            // Determine highest scores
+            const letterScores = {A: scoreA, B: scoreB, C: scoreC, D: scoreD};
+            const numberScores = {1: score1, 2: score2, 3: score3, 4: score4};
+
+            const highestLetter = Object.keys(letterScores).reduce((a, b) => 
+                letterScores[a] > letterScores[b] ? a : b);
+            const highestNumber = Object.keys(numberScores).reduce((a, b) => 
+                numberScores[a] > numberScores[b] ? a : b);
+
+            // Determine learning style
+            let learningStyle = '';
+            if (highestLetter === 'A' && highestNumber === '1') learningStyle = 'accommodating';
+            else if (highestLetter === 'A' && highestNumber === '2') learningStyle = 'accommodating';
+            else if (highestLetter === 'A' && highestNumber === '3') learningStyle = 'converging';
+            else if (highestLetter === 'A' && highestNumber === '4') learningStyle = 'converging';
+            else if (highestLetter === 'B' && highestNumber === '1') learningStyle = 'accommodating';
+            else if (highestLetter === 'B' && highestNumber === '2') learningStyle = 'accommodating';
+            else if (highestLetter === 'B' && highestNumber === '3') learningStyle = 'converging';
+            else if (highestLetter === 'B' && highestNumber === '4') learningStyle = 'converging';
+            else if (highestLetter === 'C' && highestNumber === '1') learningStyle = 'diverging';
+            else if (highestLetter === 'C' && highestNumber === '2') learningStyle = 'diverging';
+            else if (highestLetter === 'C' && highestNumber === '3') learningStyle = 'assimilating';
+            else if (highestLetter === 'C' && highestNumber === '4') learningStyle = 'assimilating';
+            else if (highestLetter === 'D' && highestNumber === '1') learningStyle = 'diverging';
+            else if (highestLetter === 'D' && highestNumber === '2') learningStyle = 'diverging';
+            else if (highestLetter === 'D' && highestNumber === '3') learningStyle = 'assimilating';
+            else if (highestLetter === 'D' && highestNumber === '4') learningStyle = 'assimilating';
+
+            // Display results
+            displayResults(letterScores, numberScores, highestLetter, highestNumber, learningStyle);
+        }
+
+        function displayResults(letterScores, numberScores, highestLetter, highestNumber, learningStyle) {
+            const resultsDiv = document.getElementById('results');
+            const scoresDiv = document.getElementById('scores');
+            const styleDescriptionDiv = document.getElementById('styleDescription');
+
+            // Clear previous highlights
+            document.querySelectorAll('.grid-cell').forEach(cell => {
+                cell.classList.remove('highlighted');
+            });
+
+            // Highlight the determined learning style
+            document.getElementById(learningStyle).classList.add('highlighted');
+
+            // Display scores
+            scoresDiv.innerHTML = `
+                <div class="score-item">
+                    <div><strong>A:</strong> ${letterScores.A}</div>
+                    <div><strong>B:</strong> ${letterScores.B}</div>
+                    <div><strong>C:</strong> ${letterScores.C}</div>
+                    <div><strong>D:</strong> ${letterScores.D}</div>
+                </div>
+                <div class="score-item">
+                    <div><strong>1:</strong> ${numberScores[1]}</div>
+                    <div><strong>2:</strong> ${numberScores[2]}</div>
+                    <div><strong>3:</strong> ${numberScores[3]}</div>
+                    <div><strong>4:</strong> ${numberScores[4]}</div>
+                </div>
+                <div class="score-item">
+                    <div><strong>Highest Letter:</strong> ${highestLetter}</div>
+                    <div><strong>Highest Number:</strong> ${highestNumber}</div>
+                </div>
+            `;
+
+            // Display learning style description
+            const descriptions = {
+                accommodating: {
+                    title: "Accommodating Learning Style",
+                    description: "You prefer hands-on learning and rely on intuition rather than logic. You tend to use other people's analysis and prefer to take a practical, experiential approach. You are attracted to new challenges and experiences, and to carrying out plans. You commonly act on 'gut' feelings rather than logical analysis. In solving problems, you rely more heavily on people for information than on technical analysis. You are at ease with people but are sometimes seen as impatient and pushy."
+                },
+                diverging: {
+                    title: "Diverging Learning Style",
+                    description: "You prefer watching rather than doing, tending to gather information and use imagination to solve problems. You are best at viewing concrete situations from several different viewpoints. You perform well in situations that call for generating ideas and brainstorming. You have broad cultural interests and like to gather information. You are interested in people, tend to be imaginative and emotional, and tend to be strong in the arts."
+                },
+                converging: {
+                    title: "Converging Learning Style",
+                    description: "You prefer dealing with technical tasks and problems rather than social issues and interpersonal issues. You like to experiment with new ideas, to simulate, and to work with practical applications. You have the ability to solve problems and make decisions based on finding solutions to questions or problems. You would rather deal with technical tasks and problems rather than social and interpersonal issues. You have narrow interests and choose to focus on specific problems."
+                },
+                assimilating: {
+                    title: "Assimilating Learning Style",
+                    description: "You prefer a concise, logical approach. Ideas and concepts are more important than people. You require good clear explanation rather than practical opportunity. You excel at understanding wide-ranging information and organizing it in a clear, logical format. You are less focused on people and more interested in ideas and abstract concepts. Generally, you find it more important that a theory have logical soundness than practical value."
+                }
+            };
+
+            const styleInfo = descriptions[learningStyle];
+            styleDescriptionDiv.innerHTML = `
+                <h4>${styleInfo.title}</h4>
+                <p>${styleInfo.description}</p>
+            `;
+
+            // Show results
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            if (confirm('Are you sure you want to reset all answers?')) {
+                form.reset();
+                document.getElementById('results').style.display = 'none';
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Initialize progress on page load
+        updateProgress();
+    </script>
+</body>
+</html>
